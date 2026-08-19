@@ -1,0 +1,87 @@
+services:
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: usuarios-sqlserver
+
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Password1081!"
+
+    ports:
+      - "1433:1433"
+
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+
+    networks:
+      - red-app
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Password1081!' -C -Q 'SELECT 1' || exit 1"
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: usuarios-db-init
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+    volumes:
+      - ./database/init.sql:/scripts/init.sql:ro
+
+    networks:
+      - red-app
+
+    entrypoint: >
+      /bin/bash -c "
+      set -e;
+      echo 'Conectando a SQL Server e inicializando la base de datos...';
+      /opt/mssql-tools18/bin/sqlcmd
+      -S sqlserver
+      -U sa
+      -P 'Password1081!'
+      -C
+      -i /scripts/init.sql;
+      echo 'Base de datos inicializada correctamente.';
+      "
+
+
+  php-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: php_web_app
+
+    ports:
+      - "8080:80"
+
+    volumes:
+      - .:/var/www/html
+
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+
+    networks:
+      - red-app
+
+
+networks:
+  red-app:
+    driver: bridge
+
+
+volumes:
+  sqlserver_data:

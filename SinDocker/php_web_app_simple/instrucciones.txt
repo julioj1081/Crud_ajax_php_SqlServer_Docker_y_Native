@@ -1,0 +1,16 @@
+este crud funciona exactamente igual que el docker pero corriendo localmente
+
+se necesita empezar por instalar las dependencias en el equipo con php en 
+C:\php\php-8.4.4\ext
+
+después usar la php.ini para agregar las en extensiones así
+extension=C:\php\php-8.4.4\ext\php_sqlsrv_84_nts_x64.dll
+extension=C:\php\php-8.4.4\ext\php_pdo_sqlsrv_84_nts_x64.dll
+
+validar si los reconoce
+>_ php -m | findstr /I "sqlsrv"
+
+instalar de acuerdo a la version que sale en 
+>_ php -version
+
+para validar solo necesitamos ejecutar lo en IIS de manera simple

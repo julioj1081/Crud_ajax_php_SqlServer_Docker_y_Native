@@ -1,0 +1,20 @@
+comenzar con npm init -y
+
+comenzar con el database una vez creada en local podemos crear un archivo init.sql
+aqui exportar la logica de la base.
+
+Despues comenzar con el archivo Dockerfile y docker-compose.yml como es extension de la IA
+hay que tener cuidado.
+
+comenzar con la clase conexion.php y agregar el puerto de docker y seguir con el index.php, insertar.php, actualizar.php y eliminar.php
+
+despues de terminar ejecutar con comandos 
+
+//construir docker
+docker-compose up --build
+
+//levantar docker
+docker-compose up -d
+
+//bajar docker
+docker-compose down
